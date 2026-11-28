@@ -58,7 +58,8 @@ public class StartJourneyWriterImpl implements StartJourneyWriter {
                 return new StartJourneyResult(activeJourney.getId(), false,
                     activeJourney.getStatus(), activeJourney.getStartedAt(),
                     si.plate(), si.companyName(), si.companyValidated(),
-                    si.routeName(), si.origin(), si.destination(), si.driverPublicName());
+                    si.routeName(), si.origin(), si.destination(), si.driverPublicName(),
+                    activeJourney.getBusId(), activeJourney.getShiftId());
             }
             throw new ConflictException("ACTIVE_JOURNEY_EXISTS",
                 "passenger already has an active journey on a different bus");
@@ -71,7 +72,8 @@ public class StartJourneyWriterImpl implements StartJourneyWriter {
         return new StartJourneyResult(journey.getId(), true,
             journey.getStatus(), journey.getStartedAt(),
             si.plate(), si.companyName(), si.companyValidated(),
-            si.routeName(), si.origin(), si.destination(), si.driverPublicName());
+            si.routeName(), si.origin(), si.destination(), si.driverPublicName(),
+            journey.getBusId(), journey.getShiftId());
     }
 
     private FleetContextFacade.ServiceInfo serviceInfo(

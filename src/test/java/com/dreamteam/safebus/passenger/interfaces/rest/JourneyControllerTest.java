@@ -123,6 +123,8 @@ class JourneyControllerTest {
             .andExpect(jsonPath("$.route.origin").value("X"))
             .andExpect(jsonPath("$.route.destination").value("Y"))
             .andExpect(jsonPath("$.driverPublicName").value("JCT Driver"))
+            .andExpect(jsonPath("$.busId").value(bus.getId()))
+            .andExpect(jsonPath("$.shiftId").value(shift.getId()))
             .andExpect(jsonPath("$.id").doesNotExist())
             .andExpect(jsonPath("$.companyValidated").doesNotExist());
     }
@@ -145,6 +147,8 @@ class JourneyControllerTest {
                 .content("{\"busQrCode\":\"JCT-QR-001\"}"))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.bus.plate").value("JCT-BUS01"))
+            .andExpect(jsonPath("$.busId").value(bus.getId()))
+            .andExpect(jsonPath("$.shiftId").value(shift.getId()))
             .andReturn();
 
         assertEquals(firstBody, second.getResponse().getContentAsString());
