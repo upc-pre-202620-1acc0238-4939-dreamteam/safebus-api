@@ -14,6 +14,9 @@ import java.time.temporal.ChronoUnit;
 @Entity
 public class StoredImage {
 
+    /** Upper bound of MySQL MEDIUMBLOB; keeps Hibernate from emitting a 64 KiB BLOB. */
+    static final int MAX_DATA_LENGTH = 16_777_215;
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -25,7 +28,7 @@ public class StoredImage {
     private int sizeBytes;
 
     @Lob
-    @Column(nullable = false)
+    @Column(nullable = false, length = MAX_DATA_LENGTH)
     private byte[] data;
 
     @Column(nullable = false)
