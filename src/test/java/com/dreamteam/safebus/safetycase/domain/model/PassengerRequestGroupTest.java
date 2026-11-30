@@ -131,7 +131,7 @@ class PassengerRequestGroupTest {
 
     @Test
     void policy_holdsTheThresholdAndTheWindowInOnePlace() {
-        assertEquals(3, PassengerRequestPolicy.REQUIRED_CONTRIBUTORS);
+        assertEquals(4, PassengerRequestPolicy.REQUIRED_CONTRIBUTORS);
         assertEquals(5, PassengerRequestPolicy.WINDOW.toMinutes());
         assertEquals(500, PassengerRequestPolicy.MAX_MESSAGE_CODE_POINTS);
     }

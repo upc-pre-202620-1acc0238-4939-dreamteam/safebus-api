@@ -219,6 +219,8 @@ class SupervisorNotificationFlowTest {
         assertEquals(0, own.settledCount(Duration.ofMillis(300)));
 
         assertEquals(201, submit(FIRST_USER + 2));
+        assertEquals(0, own.settledCount(Duration.ofMillis(300)));
+        assertEquals(201, submit(FIRST_USER + 3));
 
         assertTrue(own.awaitCount(1, Duration.ofSeconds(3)));
         assertEquals(1, own.settledCount(Duration.ofMillis(400)));
@@ -227,11 +229,11 @@ class SupervisorNotificationFlowTest {
         assertEquals(0, own.named("EmergencyActivated").size());
         JsonNode reviewPayload = objectMapper.valueToTree(review.payload());
         assertEquals("REVIEW", reviewPayload.get("priority").asString());
-        assertEquals(3, reviewPayload.get("contributorCount").asInt());
-        assertEquals(3, reviewPayload.get("requestCount").asInt());
+        assertEquals(4, reviewPayload.get("contributorCount").asInt());
+        assertEquals(4, reviewPayload.get("requestCount").asInt());
         assertEquals(review.id(), reviewPayload.get("eventId").asString());
 
-        assertEquals(201, submit(FIRST_USER + 3));
+        assertEquals(201, submit(FIRST_USER + 4));
         assertEquals(1, own.settledCount(Duration.ofMillis(300)));
 
         PassengerRequestGroup group = onlyGroup();
@@ -259,6 +261,7 @@ class SupervisorNotificationFlowTest {
         submit(FIRST_USER);
         submit(FIRST_USER + 1);
         submit(FIRST_USER + 2);
+        submit(FIRST_USER + 3);
         assertTrue(own.awaitCount(1, Duration.ofSeconds(3)));
 
         PassengerRequestGroup group = onlyGroup();
@@ -278,6 +281,7 @@ class SupervisorNotificationFlowTest {
         submit(FIRST_USER);
         submit(FIRST_USER + 1);
         submit(FIRST_USER + 2);
+        submit(FIRST_USER + 3);
         assertTrue(own.awaitCount(1, Duration.ofSeconds(3)));
 
         PassengerRequestGroup stored = onlyGroup();
@@ -311,9 +315,9 @@ class SupervisorNotificationFlowTest {
             assertEquals(group.getPublicReference(), own.events().getFirst().id());
             List<PassengerRequest> requests = requestRepository.findAll().stream()
                 .filter(r -> r.getShiftId().equals(shift.getId())).toList();
-            assertEquals(3, requests.stream().filter(r -> r.getStatus() == RequestStatus.COUNTED).count(),
+            assertEquals(4, requests.stream().filter(r -> r.getStatus() == RequestStatus.COUNTED).count(),
                 "round " + round);
-            assertEquals(5, requests.stream().filter(r -> r.getStatus() == RequestStatus.ATTACHED).count(),
+            assertEquals(4, requests.stream().filter(r -> r.getStatus() == RequestStatus.ATTACHED).count(),
                 "round " + round);
             clearShiftCases();
         }
@@ -321,7 +325,7 @@ class SupervisorNotificationFlowTest {
 
     @Test
     void eightSimultaneousApprovalsDeliverExactlyOneEmergencyActivated() throws Exception {
-        for (int i = 0; i < 3; i++) {
+        for (int i = 0; i < 4; i++) {
             submit(FIRST_USER + i);
         }
         assertTrue(own.awaitCount(1, Duration.ofSeconds(3)));
@@ -342,7 +346,7 @@ class SupervisorNotificationFlowTest {
 
     @Test
     void reviewRequiredPayloadCarriesNoIdentityPhotoMessageOrInternalIds() throws Exception {
-        for (int i = 0; i < 3; i++) {
+        for (int i = 0; i < 4; i++) {
             submit(FIRST_USER + i);
         }
         assertTrue(own.awaitCount(1, Duration.ofSeconds(3)));
@@ -358,14 +362,14 @@ class SupervisorNotificationFlowTest {
                 "requestId", "groupId", "companyId", "image")) {
             assertFalse(json.toLowerCase().contains(forbidden.toLowerCase()), forbidden + " in " + json);
         }
-        for (int i = 0; i < 3; i++) {
+        for (int i = 0; i < 4; i++) {
             assertFalse(json.contains(String.valueOf(FIRST_USER + i)));
         }
     }
 
     @Test
     void approvedEmergencyPayloadCarriesNoIdentityPhotoMessageOrInternalIds() throws Exception {
-        for (int i = 0; i < 3; i++) {
+        for (int i = 0; i < 4; i++) {
             submit(FIRST_USER + i);
         }
         assertTrue(own.awaitCount(1, Duration.ofSeconds(3)));

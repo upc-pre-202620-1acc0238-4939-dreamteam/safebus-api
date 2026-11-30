@@ -103,6 +103,7 @@ class MyPassengerRequestControllerTest extends AbstractPassengerRequestTest {
     private void awaitApproval() throws Exception {
         submit(U2);
         submit(U3);
+        submit(U3 + 1000);
     }
 
     private void approve(PassengerRequestGroup group) throws Exception {
@@ -170,12 +171,12 @@ class MyPassengerRequestControllerTest extends AbstractPassengerRequestTest {
     }
 
     @Test
-    void aGroupWithThreeContributorsIsAwaitingCompanyApproval() throws Exception {
+    void aGroupWithFourContributorsIsAwaitingCompanyApproval() throws Exception {
         String id = submit(U1);
         awaitApproval();
 
         read(U1, id).andExpect(jsonPath("$.status").value("AWAITING_APPROVAL"))
-            .andExpect(jsonPath("$.contributorCount").value(3))
+            .andExpect(jsonPath("$.contributorCount").value(4))
             .andExpect(jsonPath("$.decision").doesNotExist());
     }
 
@@ -299,7 +300,7 @@ class MyPassengerRequestControllerTest extends AbstractPassengerRequestTest {
         String attached = submit(U1 + 10);
 
         read(U1 + 10, attached).andExpect(jsonPath("$.status").value("ACTIVE"))
-            .andExpect(jsonPath("$.contributorCount").value(3));
+            .andExpect(jsonPath("$.contributorCount").value(4));
     }
 
     // --- list ---

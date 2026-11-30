@@ -235,7 +235,7 @@ class FleetOverviewControllerTest {
 
         assertEquals(Set.of("generatedAt", "buses"), keys(body, "$"));
         assertEquals(Set.of("busId", "plate", "enabled", "capacity", "occupancy", "shift", "route", "driver",
-            "location", "emergencies", "passengerGroups"), keys(body, "$.buses[0]"));
+            "location", "emergencies", "passengerGroups", "registeredPassengerCount"), keys(body, "$.buses[0]"));
         assertEquals(Set.of("status", "reason", "count", "capacity", "load", "lastCountAt", "lastHeartbeatAt"),
             keys(body, "$.buses[0].occupancy"));
         assertEquals(Set.of("status", "requestCount", "attachedCount", "windowStartedAt", "windowExpiresAt", "awaitingSince",

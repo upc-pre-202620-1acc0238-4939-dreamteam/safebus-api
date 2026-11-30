@@ -26,7 +26,10 @@ public record FleetOverviewResource(Instant generatedAt, List<BusResource> buses
         @Schema(description = "Open passenger request groups of the bus (COLLECTING, AWAITING_APPROVAL or "
             + "APPROVED), oldest window first; carries counts and states only, never identities, messages "
             + "or evidence")
-        List<PassengerGroupResource> passengerGroups) {}
+        List<PassengerGroupResource> passengerGroups,
+        @Schema(description = "Distinct passengers with an ACTIVE journey in the current active shift. "
+            + "Updated by passenger journey start/end; independent of sensor occupancy. Zero without an active shift.")
+        long registeredPassengerCount) {}
 
     public record OccupancyResource(
         @Schema(description = "CURRENT, STALE (heartbeat older than two minutes, count kept) or UNAVAILABLE "

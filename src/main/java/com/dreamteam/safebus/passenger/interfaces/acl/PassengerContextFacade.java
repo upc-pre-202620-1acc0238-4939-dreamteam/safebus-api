@@ -21,6 +21,14 @@ public class PassengerContextFacade {
         this.journeyRepository = journeyRepository;
     }
 
+    public java.util.Map<Long, Long> countActivePassengersByShiftIds(java.util.Collection<Long> shiftIds) {
+        if (shiftIds == null || shiftIds.isEmpty()) return java.util.Map.of();
+        return journeyRepository.countPassengersByShiftIds(shiftIds, JourneyStatus.ACTIVE).stream()
+            .collect(java.util.stream.Collectors.toUnmodifiableMap(
+                PassengerJourneyRepository.ShiftPassengerCount::getShiftId,
+                PassengerJourneyRepository.ShiftPassengerCount::getPassengerCount));
+    }
+
     public Optional<ActiveJourneyInfo> findActiveJourney(Long userAccountId) {
         return journeyRepository.findByUserAccountIdAndStatus(userAccountId, JourneyStatus.ACTIVE)
             .map(j -> new ActiveJourneyInfo(j.getId(), j.getBusId(), j.getShiftId()));
