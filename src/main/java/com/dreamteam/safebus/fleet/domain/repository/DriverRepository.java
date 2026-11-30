@@ -10,6 +10,7 @@ import org.springframework.data.repository.query.Param;
 import java.util.Optional;
 
 public interface DriverRepository extends JpaRepository<Driver, Long> {
+    java.util.List<Driver> findByCompanyIdOrderByFullNameAsc(Long companyId);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT d FROM Driver d WHERE d.id = :id")
