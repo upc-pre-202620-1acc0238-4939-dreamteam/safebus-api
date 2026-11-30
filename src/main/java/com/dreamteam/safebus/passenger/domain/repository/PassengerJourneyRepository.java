@@ -13,6 +13,16 @@ import java.util.Optional;
 
 public interface PassengerJourneyRepository extends JpaRepository<PassengerJourney, Long> {
 
+    interface ShiftPassengerCount {
+        Long getShiftId();
+        Long getPassengerCount();
+    }
+
+    @Query("select j.shiftId as shiftId, count(distinct j.userAccountId) as passengerCount "
+        + "from PassengerJourney j where j.shiftId in :shiftIds and j.status = :status group by j.shiftId")
+    List<ShiftPassengerCount> countPassengersByShiftIds(@Param("shiftIds") java.util.Collection<Long> shiftIds,
+                                                       @Param("status") JourneyStatus status);
+
     Optional<PassengerJourney> findByUserAccountIdAndStatus(Long userAccountId, JourneyStatus status);
 
     Optional<PassengerJourney> findByIdAndUserAccountId(Long id, Long userAccountId);

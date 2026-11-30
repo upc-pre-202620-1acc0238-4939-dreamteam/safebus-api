@@ -94,6 +94,7 @@ class BusSafetyHistoryGroupsTest extends AbstractPassengerRequestTest {
     private void awaitApproval() throws Exception {
         submit(U2, activeJourney(U2));
         submit(U3, activeJourney(U3));
+        submit(U3 + 1000, activeJourney(U3 + 1000));
     }
 
     private PassengerRequestGroup group() {
@@ -179,7 +180,7 @@ class BusSafetyHistoryGroupsTest extends AbstractPassengerRequestTest {
     }
 
     @Test
-    void aGroupWithThreeContributorsIsAwaitingCompanyApproval() throws Exception {
+    void aGroupWithFourContributorsIsAwaitingCompanyApproval() throws Exception {
         collecting();
         awaitApproval();
 
@@ -187,7 +188,7 @@ class BusSafetyHistoryGroupsTest extends AbstractPassengerRequestTest {
 
         assertEquals("AWAITING_APPROVAL", item.get("state"));
         assertEquals("Awaiting company approval", item.get("stateLabel"));
-        assertEquals(3, item.get("requestCount"));
+        assertEquals(4, item.get("requestCount"));
     }
 
     @Test
@@ -226,7 +227,7 @@ class BusSafetyHistoryGroupsTest extends AbstractPassengerRequestTest {
         assertEquals("PASSENGER_GROUP", item.get("source"));
         assertEquals("ACTIVE", item.get("state"));
         assertEquals("Active", item.get("stateLabel"));
-        assertEquals(3, item.get("requestCount"));
+        assertEquals(4, item.get("requestCount"));
         assertEquals(groupEmergency().getReceivedAt(), Instant.parse(item.get("recordedAt").toString()));
         assertFalse(active.contains("EM-"));
         assertOnlyPublicData(active);

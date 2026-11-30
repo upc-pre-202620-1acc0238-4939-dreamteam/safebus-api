@@ -199,7 +199,7 @@ class PassengerRequestConcurrencyTest {
     }
 
     @Test
-    void fiveDifferentPassengersOnOneShiftWithNoGroupYetCreateOneGroupThreeCountedAndTwoAttached()
+    void fiveDifferentPassengersOnOneShiftWithNoGroupYetCreateOneGroupFourCountedAndOneAttached()
             throws Exception {
         List<Callable<Integer>> calls = new ArrayList<>();
         for (int i = 0; i < 5; i++) {
@@ -217,8 +217,8 @@ class PassengerRequestConcurrencyTest {
         List<PassengerRequest> requests = requestRepository.findAll().stream()
             .filter(r -> r.getShiftId().equals(shift.getId())).toList();
         assertThat(requests).hasSize(5);
-        assertThat(requests.stream().filter(r -> r.getStatus() == RequestStatus.COUNTED)).hasSize(3);
-        assertThat(requests.stream().filter(r -> r.getStatus() == RequestStatus.ATTACHED)).hasSize(2);
+        assertThat(requests.stream().filter(r -> r.getStatus() == RequestStatus.COUNTED)).hasSize(4);
+        assertThat(requests.stream().filter(r -> r.getStatus() == RequestStatus.ATTACHED)).hasSize(1);
         assertThat(requests).allMatch(r -> groups.getFirst().getId().equals(r.getGroupId()));
     }
 

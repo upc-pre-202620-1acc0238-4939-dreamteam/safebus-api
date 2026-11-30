@@ -203,6 +203,7 @@ class ReviewQueueControllerTest extends AbstractPassengerRequestTest {
         submitRequest(U1);
         submitRequest(U2);
         submitRequest(U3);
+        submitRequest(U3 + 1000);
         submitRequest(U4);
         PassengerRequestGroup group = groupsOfShift().getFirst();
 
@@ -210,12 +211,12 @@ class ReviewQueueControllerTest extends AbstractPassengerRequestTest {
             .andExpect(jsonPath("$.groupsAwaitingApproval[0].groupId").value(group.getId()))
             .andExpect(jsonPath("$.groupsAwaitingApproval[0].busId").value(bus.getId()))
             .andExpect(jsonPath("$.groupsAwaitingApproval[0].shiftId").value(shift.getId()))
-            .andExpect(jsonPath("$.groupsAwaitingApproval[0].contributorCount").value(3))
-            .andExpect(jsonPath("$.groupsAwaitingApproval[0].requestCount").value(4))
-            .andExpect(jsonPath("$.groupsAwaitingApproval[0].requests.length()").value(4))
+            .andExpect(jsonPath("$.groupsAwaitingApproval[0].contributorCount").value(4))
+            .andExpect(jsonPath("$.groupsAwaitingApproval[0].requestCount").value(5))
+            .andExpect(jsonPath("$.groupsAwaitingApproval[0].requests.length()").value(5))
             .andExpect(jsonPath("$.groupsAwaitingApproval[0].requests[0].message").value("Message 1"))
             .andExpect(jsonPath("$.groupsAwaitingApproval[0].requests[0].status").value("COUNTED"))
-            .andExpect(jsonPath("$.groupsAwaitingApproval[0].requests[3].status").value("ATTACHED"))
+            .andExpect(jsonPath("$.groupsAwaitingApproval[0].requests[4].status").value("ATTACHED"))
             .andReturn().getResponse().getContentAsString();
 
         String firstId = com.jayway.jsonpath.JsonPath.read(json, "$.groupsAwaitingApproval[0].requests[0].requestId");
@@ -228,6 +229,7 @@ class ReviewQueueControllerTest extends AbstractPassengerRequestTest {
         submitRequest(U1);
         submitRequest(U2);
         submitRequest(U3);
+        submitRequest(U3 + 1000);
         PassengerRequestGroup group = groupsOfShift().getFirst();
 
         queue().andExpect(status().isOk())
@@ -252,6 +254,7 @@ class ReviewQueueControllerTest extends AbstractPassengerRequestTest {
         submitRequest(U1);
         submitRequest(U2);
         submitRequest(U3);
+        submitRequest(U3 + 1000);
 
         String json = queueJson();
 
@@ -266,6 +269,7 @@ class ReviewQueueControllerTest extends AbstractPassengerRequestTest {
         submitRequest(U1);
         submitRequest(U2);
         submitRequest(U3);
+        submitRequest(U3 + 1000);
         PassengerRequestGroup group = groupsOfShift().getFirst();
         queue().andExpect(jsonPath("$.groupsAwaitingApproval.length()").value(1))
             .andExpect(jsonPath("$.passengerEmergencies").isEmpty());

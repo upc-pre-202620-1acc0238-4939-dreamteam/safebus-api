@@ -95,8 +95,8 @@ class PassengerRequestControllerTest extends AbstractPassengerRequestTest {
     }
 
     @Test
-    void thirdDistinctAccountReturns201WithTheGroupAwaitingApproval() throws Exception {
-        for (long user : new long[] {U1, U2}) {
+    void fourthDistinctAccountReturns201WithTheGroupAwaitingApproval() throws Exception {
+        for (long user : new long[] {U1, U2, U1 + 200}) {
             send(validForm(UUID.randomUUID().toString(), activeJourney(user)), user).andExpect(status().isCreated());
         }
 
@@ -104,7 +104,7 @@ class PassengerRequestControllerTest extends AbstractPassengerRequestTest {
             .andExpect(status().isCreated())
             .andExpect(jsonPath("$.status").value("COUNTED"))
             .andExpect(jsonPath("$.groupStatus").value("AWAITING_APPROVAL"))
-            .andExpect(jsonPath("$.contributorCount").value(3));
+            .andExpect(jsonPath("$.contributorCount").value(4));
 
         assertEquals(0, emergencyRepository.count());
     }

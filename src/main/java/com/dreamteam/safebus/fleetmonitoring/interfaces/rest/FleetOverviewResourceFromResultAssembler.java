@@ -34,7 +34,7 @@ public final class FleetOverviewResourceFromResultAssembler {
             toLocation(bus.location()),
             toOccupancy(bus.occupancy()),
             bus.emergencies().stream().map(FleetOverviewResourceFromResultAssembler::toEmergency).toList(),
-            bus.passengerGroups().stream().map(FleetOverviewResourceFromResultAssembler::toGroup).toList());
+            bus.passengerGroups().stream().map(FleetOverviewResourceFromResultAssembler::toGroup).toList(), bus.registeredPassengerCount());
     }
 
     private static OccupancyResource toOccupancy(OccupancyOverview o) {
