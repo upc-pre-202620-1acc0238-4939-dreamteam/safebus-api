@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.http.MediaType;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
@@ -74,6 +75,16 @@ class PassengerProfileControllerTest {
             .andExpect(content().contentType("image/jpeg"))
             .andReturn().getResponse().getContentAsByteArray();
         assertArrayEquals(PHOTO_B, other);
+    }
+
+    @Test void photoIsServedEvenWhenTheClientAcceptsOnlyJson() throws Exception {
+        passenger(95001L, "10000001", PHOTO_A, "image/png");
+        byte[] bytes = mvc.perform(get(PHOTO).accept(MediaType.APPLICATION_JSON).with(user("PASSENGER", 95001L)))
+            .andExpect(status().isOk())
+            .andExpect(content().contentType("image/png"))
+            .andExpect(header().string("Cache-Control", "no-store"))
+            .andReturn().getResponse().getContentAsByteArray();
+        assertArrayEquals(PHOTO_A, bytes);
     }
 
     @Test void identifiersSentByTheClientAreIgnored() throws Exception {
