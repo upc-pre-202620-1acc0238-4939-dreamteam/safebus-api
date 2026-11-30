@@ -11,7 +11,7 @@ public record FleetOverviewResult(Instant generatedAt, List<BusOverview> buses) 
                               ShiftOverview shift, RouteOverview route, DriverOverview driver,
                               LocationOverview location, OccupancyOverview occupancy,
                               List<EmergencyOverview> emergencies,
-                              List<PassengerGroupOverview> passengerGroups) {}
+                              List<PassengerGroupOverview> passengerGroups, long registeredPassengerCount) {}
 
     public record OccupancyOverview(String status, String reason, Integer count, Integer capacity, String load,
                                     Instant lastCountAt, Instant lastHeartbeatAt) {}

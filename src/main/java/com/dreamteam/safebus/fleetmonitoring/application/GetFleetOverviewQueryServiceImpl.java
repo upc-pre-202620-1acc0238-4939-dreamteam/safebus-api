@@ -48,17 +48,20 @@ public class GetFleetOverviewQueryServiceImpl implements GetFleetOverviewQuerySe
     private final TripContextFacade tripFacade;
     private final SafetycaseContextFacade safetycaseFacade;
     private final Clock clock;
+    private final com.dreamteam.safebus.passenger.interfaces.acl.PassengerContextFacade passengerFacade;
 
     public GetFleetOverviewQueryServiceImpl(CurrentUserProvider currentUserProvider,
                                             FleetContextFacade fleetFacade,
                                             TripContextFacade tripFacade,
                                             SafetycaseContextFacade safetycaseFacade,
-                                            Clock clock) {
+                                            Clock clock,
+                                            com.dreamteam.safebus.passenger.interfaces.acl.PassengerContextFacade passengerFacade) {
         this.currentUserProvider = currentUserProvider;
         this.fleetFacade = fleetFacade;
         this.tripFacade = tripFacade;
         this.safetycaseFacade = safetycaseFacade;
         this.clock = clock;
+        this.passengerFacade = passengerFacade;
     }
 
     @Override
@@ -85,13 +88,16 @@ public class GetFleetOverviewQueryServiceImpl implements GetFleetOverviewQuerySe
             .collect(Collectors.groupingBy(OpenGroupView::busId));
         Map<Long, OccupancyView> occupancies = tripFacade.findOccupancyByBusIds(busIds);
 
+        var passengerCounts = passengerFacade.countActivePassengersByShiftIds(
+            shifts.values().stream().map(ActiveShiftView::shiftId).toList());
         Instant now = Instant.now(clock);
         List<BusOverview> overview = buses.stream()
             .filter(bus -> bus.enabled() || emergenciesByBus.containsKey(bus.busId()))
             .map(bus -> toOverview(bus, shifts.get(bus.busId()), positions.get(bus.busId()),
                 drivers, routes, occupancies.get(bus.busId()),
                 emergenciesByBus.getOrDefault(bus.busId(), List.of()),
-                groupsByBus.getOrDefault(bus.busId(), List.of()), now))
+                groupsByBus.getOrDefault(bus.busId(), List.of()), now,
+                shifts.containsKey(bus.busId()) ? passengerCounts.getOrDefault(shifts.get(bus.busId()).shiftId(), 0L) : 0L))
             .toList();
         return new FleetOverviewResult(now, overview);
     }
@@ -99,7 +105,7 @@ public class GetFleetOverviewQueryServiceImpl implements GetFleetOverviewQuerySe
     private static BusOverview toOverview(BusSummary bus, ActiveShiftView shift, BusPositionView position,
                                           Map<Long, DriverSummary> drivers, Map<Long, RouteSummary> routes,
                                           OccupancyView occupancy, List<OpenEmergencyView> emergencies,
-                                          List<OpenGroupView> groups, Instant now) {
+                                          List<OpenGroupView> groups, Instant now, long registeredPassengerCount) {
         ShiftOverview shiftOverview = shift == null ? null
             : new ShiftOverview(shift.shiftId(), shift.startedAt());
         RouteSummary route = shift == null ? null : routes.get(shift.routeId());
@@ -111,7 +117,7 @@ public class GetFleetOverviewQueryServiceImpl implements GetFleetOverviewQuerySe
             toLocation(position, now),
             toOccupancy(occupancy),
             emergencies.stream().map(GetFleetOverviewQueryServiceImpl::toEmergency).toList(),
-            groups.stream().map(GetFleetOverviewQueryServiceImpl::toGroup).toList());
+            groups.stream().map(GetFleetOverviewQueryServiceImpl::toGroup).toList(), registeredPassengerCount);
     }
 
     private static OccupancyOverview toOccupancy(OccupancyView o) {
