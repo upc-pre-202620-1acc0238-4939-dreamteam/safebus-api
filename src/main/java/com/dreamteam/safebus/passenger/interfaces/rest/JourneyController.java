@@ -56,7 +56,7 @@ public class JourneyController {
             new JourneyResource.BusResource(result.plate(), result.companyName(),
                 result.companyValidated() ? "VALIDATED" : "NOT_VALIDATED"),
             new JourneyResource.RouteResource(result.routeName(), result.origin(), result.destination()),
-            result.driverPublicName()));
+            result.driverPublicName(), result.busId(), result.shiftId()));
     }
 
     @PostMapping("/{id}/end")

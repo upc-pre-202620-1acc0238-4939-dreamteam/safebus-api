@@ -59,6 +59,8 @@ class StartJourneyWriterTest {
         assertEquals("PLATE-1", result.plate());
         assertEquals("Co", result.companyName());
         assertEquals("Route A", result.routeName());
+        assertEquals(10L, result.busId());
+        assertEquals(20L, result.shiftId());
         verify(journeyRepository).saveAndFlush(any(PassengerJourney.class));
     }
 
@@ -81,6 +83,8 @@ class StartJourneyWriterTest {
         assertEquals(existing.getStartedAt(), result.startedAt());
         assertEquals("PLATE-1", result.plate());
         assertEquals("Route A", result.routeName());
+        assertEquals(10L, result.busId());
+        assertEquals(20L, result.shiftId());
         verify(journeyRepository, never()).saveAndFlush(any());
     }
 
