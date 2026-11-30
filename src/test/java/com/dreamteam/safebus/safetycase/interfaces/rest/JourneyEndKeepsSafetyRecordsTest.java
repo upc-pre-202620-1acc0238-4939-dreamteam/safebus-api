@@ -129,7 +129,7 @@ class JourneyEndKeepsSafetyRecordsTest extends AbstractPassengerRequestTest {
     // An approved group with its emergency, a driver panic and a request attached to the approved group.
     private Seed seed() throws Exception {
         List<PassengerJourney> journeys = new ArrayList<>();
-        for (long user : new long[] {U1, U2, U3}) {
+        for (long user : new long[] {U1, U2, U3, U3 + 1000}) {
             PassengerJourney journey = activeJourney(user);
             journeys.add(journey);
             submit(user, journey, UUID.randomUUID().toString(), clock.instant().minusSeconds(5))
@@ -147,7 +147,7 @@ class JourneyEndKeepsSafetyRecordsTest extends AbstractPassengerRequestTest {
         return new Seed(journeys);
     }
 
-    private static final long[] SEED_USERS = {U1, U2, U3, U4};
+    private static final long[] SEED_USERS = {U1, U2, U3, U3 + 1000, U4};
 
     @ParameterizedTest
     @ValueSource(strings = {"MANUAL", "SIGN_OUT", "AUTOMATIC_SEPARATION", "SHIFT_CLOSED"})

@@ -126,7 +126,7 @@ class RegisterPassengerRequestTest extends AbstractPassengerRequestTest {
     }
 
     @Test
-    void thirdDistinctAccountMovesTheGroupToAwaitingApprovalAndCreatesNoEmergency() {
+    void fourthDistinctAccountMovesTheGroupToAwaitingApprovalAndCreatesNoEmergency() {
         PassengerJourney j1 = activeJourney(U1);
         PassengerJourney j2 = activeJourney(U2);
         PassengerJourney j3 = activeJourney(U3);
@@ -136,9 +136,13 @@ class RegisterPassengerRequestTest extends AbstractPassengerRequestTest {
         assertEquals("COLLECTING", second.groupStatus());
         assertEquals(2, second.contributorCount());
         RegisterPassengerRequestResult third = submit(U3, j3);
+        assertEquals("COLLECTING", third.groupStatus());
+        assertEquals(3, third.contributorCount());
+        RegisterPassengerRequestResult fourth = submit(U4, activeJourney(U4));
 
         assertEquals("COUNTED", third.status());
-        assertEquals("AWAITING_APPROVAL", third.groupStatus());
+        assertEquals("AWAITING_APPROVAL", fourth.groupStatus());
+        assertEquals(4, fourth.contributorCount());
         assertEquals(3, third.contributorCount());
         assertEquals(1, groupsOfShift().size());
         PassengerRequestGroup group = groupsOfShift().getFirst();
@@ -150,7 +154,7 @@ class RegisterPassengerRequestTest extends AbstractPassengerRequestTest {
     }
 
     @Test
-    void thirdRequestOneMillisecondBeforeTheWindowExpiresStillReachesTheThreshold() {
+    void fourthRequestOneMillisecondBeforeTheWindowExpiresStillReachesTheThreshold() {
         submit(U1, activeJourney(U1));
         PassengerJourney j2 = activeJourney(U2);
         PassengerJourney j3 = activeJourney(U3);
@@ -158,8 +162,12 @@ class RegisterPassengerRequestTest extends AbstractPassengerRequestTest {
         clock.advance(Duration.ofMinutes(5).minusMillis(1));
 
         RegisterPassengerRequestResult third = submit(U3, j3);
+        assertEquals("COLLECTING", third.groupStatus());
+        assertEquals(3, third.contributorCount());
+        RegisterPassengerRequestResult fourth = submit(U4, activeJourney(U4));
 
-        assertEquals("AWAITING_APPROVAL", third.groupStatus());
+        assertEquals("AWAITING_APPROVAL", fourth.groupStatus());
+        assertEquals(4, fourth.contributorCount());
         assertEquals(3, third.contributorCount());
     }
 
@@ -510,6 +518,7 @@ class RegisterPassengerRequestTest extends AbstractPassengerRequestTest {
         submit(U1, j1);
         submit(U2, activeJourney(U2));
         submit(U3, activeJourney(U3));
+        submit(U4, activeJourney(U4));
         as(U1);
 
         assertRejected(ConflictException.class, "DUPLICATE_CONTRIBUTION", valid(j1));

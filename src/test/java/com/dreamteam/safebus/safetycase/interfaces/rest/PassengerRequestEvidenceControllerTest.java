@@ -107,6 +107,7 @@ class PassengerRequestEvidenceControllerTest extends AbstractPassengerRequestTes
         String first = submit(U1, TestImages.jpeg(12));
         submit(U2, TestImages.jpeg(13));
         String third = submit(U3, TestImages.jpeg(14));
+        submit(U3 + 1000, TestImages.jpeg(16));
 
         photo(first, supervisor()).andExpect(status().isOk());
         photo(third, supervisor()).andExpect(status().isOk());

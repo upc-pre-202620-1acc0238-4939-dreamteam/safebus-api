@@ -79,6 +79,8 @@ class RequestGroupDecisionControllerTest extends AbstractPassengerRequestTest {
         submitRequest(U1).andExpect(status().isCreated());
         submitRequest(U2).andExpect(status().isCreated());
         submitRequest(U3).andExpect(status().isCreated())
+            .andExpect(jsonPath("$.groupStatus").value("COLLECTING"));
+        submitRequest(U3 + 1000).andExpect(status().isCreated())
             .andExpect(jsonPath("$.groupStatus").value("AWAITING_APPROVAL"));
         return groupsOfShift().getFirst();
     }
@@ -114,7 +116,7 @@ class RequestGroupDecisionControllerTest extends AbstractPassengerRequestTest {
         assertEquals(SUPERVISOR, reload(group).getDecidedByUserId());
         assertEquals(1, emergenciesOf(group).size());
         assertEquals(emergencyId, emergenciesOf(group).getFirst().getId());
-        assertEquals(3, requestRepository.countByGroupIdAndStatus(group.getId(), RequestStatus.COUNTED));
+        assertEquals(4, requestRepository.countByGroupIdAndStatus(group.getId(), RequestStatus.COUNTED));
     }
 
     @Test
@@ -211,8 +213,8 @@ class RequestGroupDecisionControllerTest extends AbstractPassengerRequestTest {
         assertEquals("Thank you", stored.getUserResponse());
         assertNull(stored.getOpenMarker());
         assertEquals(0, emergenciesOf(group).size());
-        assertEquals(3, requestRepository.countByGroupIdAndStatus(group.getId(), RequestStatus.COUNTED));
-        assertEquals(3, storedImagesAdded());
+        assertEquals(4, requestRepository.countByGroupIdAndStatus(group.getId(), RequestStatus.COUNTED));
+        assertEquals(4, storedImagesAdded());
     }
 
     @Test
@@ -295,7 +297,7 @@ class RequestGroupDecisionControllerTest extends AbstractPassengerRequestTest {
         PassengerRequestGroup fresh = groupsOfShift().get(1);
         assertEquals(GroupStatus.COLLECTING, fresh.getStatus());
         assertEquals(1, fresh.getOpenMarker());
-        assertEquals(3, requestRepository.countByGroupIdAndStatus(declined.getId(), RequestStatus.COUNTED));
+        assertEquals(4, requestRepository.countByGroupIdAndStatus(declined.getId(), RequestStatus.COUNTED));
     }
 
     @Test
